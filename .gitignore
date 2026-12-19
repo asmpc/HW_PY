@@ -132,3 +132,14 @@ dmypy.json
 .pyre/
 # My test
 Test/
+
+# Ruff
+.ruff_cache/
+
+# SQLite temporary files
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
+*.db-wal
+*.db-shm
