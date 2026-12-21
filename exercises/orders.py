@@ -1,13 +1,32 @@
+from dataclasses import dataclass
+
 from exercises.products import Product
+
+
+@dataclass(frozen=True)
+class OrderItemSnapshot:
+    """Represents an order item snapshot."""
+
+    name: str
+    price: int
+    quantity: int
 
 
 class OrderItem:
     """Represents an order item."""
 
     def __init__(self, name: str, price: int, quantity: int = 1) -> None:
-        self.name = name
-        self.price = price
+        self._name = name
+        self._price = price
         self.set_quantity(quantity)
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def price(self) -> int:
+        return self._price
 
     @property
     def quantity(self) -> int:
@@ -30,7 +49,7 @@ class Order:
     """Represents a new order."""
 
     def __init__(self, products: list[Product]) -> None:
-        self.snapshot_products = self.get_list_order_items(products)
+        self._snapshot_products = self.get_list_order_items(products)
 
     @staticmethod
     def get_list_order_items(products: list[Product]) -> list[OrderItem]:
@@ -41,16 +60,34 @@ class Order:
 
         return snapshot_products
 
+    @property
+    def snapshot_products(self) -> tuple[OrderItemSnapshot, ...]:
+        snapshot_items = []
+        for item in self._snapshot_products:
+            snapshot_item = OrderItemSnapshot(item.name, item.price, item.quantity)
+            snapshot_items.append(snapshot_item)
+
+        return tuple(snapshot_items)
+
     def get_total(self) -> int:
         total = 0
-        for item in self.snapshot_products:
+        for item in self._snapshot_products:
             total += item.get_total()
 
         return total
 
     def get_list_product_names(self) -> list[str]:
         names_list = []
-        for item in self.snapshot_products:
+        for item in self._snapshot_products:
             names_list.append(item.name)
 
         return names_list
+
+    def set_item_quantity(self, index: int, quantity: int) -> None:
+        if type(index) is not int:
+            raise TypeError("Index must be an integer")
+
+        if index < 0 or index >= len(self._snapshot_products):
+            raise IndexError("Index out of range")
+
+        self._snapshot_products[index].set_quantity(quantity)

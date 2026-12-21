@@ -82,3 +82,32 @@ def test_order_item_creation_rejects_invalid_quantity(
 ) -> None:
     with pytest.raises(expected_exception):
         OrderItem(name="Дрель", price=150, quantity=quantity)
+
+
+@pytest.mark.parametrize(
+    "attribute, value",
+    [("name", "Дрель"), ("price", 150)],
+)
+def test_read_order_item_attribute(
+    item: OrderItem, attribute: str, value: str | int
+) -> None:
+
+    assert getattr(item, attribute) == value
+
+
+@pytest.mark.parametrize(
+    "attribute, value",
+    [
+        ("name", "Шуруповерт"),
+        ("price", 300),
+    ],
+)
+def test_read_only_attribute_preserves_state(
+    item: OrderItem, attribute: str, value: str | int
+) -> None:
+
+    old_value = getattr(item, attribute)
+    with pytest.raises(AttributeError):
+        setattr(item, attribute, value)
+
+    assert getattr(item, attribute) == old_value
