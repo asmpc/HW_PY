@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from exercises.products import Product
+from exercises.validators import validate_quantity
 
 
 @dataclass(frozen=True)
@@ -33,11 +34,7 @@ class OrderItem:
         return self._quantity
 
     def set_quantity(self, quantity: int) -> None:
-        if type(quantity) is not int:
-            raise TypeError("Quantity must be an integer")
-
-        if quantity <= 0:
-            raise ValueError("Quantity must be positive")
+        validate_quantity(quantity)
 
         self._quantity = quantity
 
